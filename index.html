@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beeldmaker Wijs & Geletterd</title>
+<meta name="claude:search" content="Editor om afleveringsbeelden te maken voor de podcast Wijs &amp; Geletterd. Je kiest een foto, typt gast en onderwerp, kiest waar de kabel vertrekt in het patchboard en zet onderaan een ampersand of een icoon. Je bewaart vierkant, story en liggend als PNG. Blauw, geel, wit en zwart.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{--b:#1E64C8;--o:#FFD200;--ink:#111;--rand:#C9D3E2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.4 "UGent Panno Text","Fira Sans Condensed",Arial,sans-serif;overflow-x:clip}
+h2{font-size:19px;font-weight:600;margin:0 0 10px;line-height:1.2}
+button,.knop{font:inherit;font-weight:500;min-height:44px;padding:9px 18px;border:2px solid var(--b);background:#fff;color:var(--b);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.knop:hover{background:#E9F0FA}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible,input:focus-visible+*,.knop:focus-within{outline:3px solid #000;outline-offset:2px}
+.weg{position:absolute;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.kop{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:16px 28px}
+.kop h1{margin:0;line-height:0}.kop h1 svg{height:27px;width:auto;display:block}
+.kop p{margin:0;font-size:18px}
+.vb{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:16px}
+.vb button{border-color:#fff;background:none;color:#fff;padding:5px 14px}.vb button:hover{background:#fff;color:var(--b)}
+</style>
+<header class="kop">
+<h1 id="merk">Wijs &amp; Geletterd</h1>
+<p>Beeldmaker voor afleveringen</p>
+<div class="vb" id="voorbeelden">Voorbeeld: <button type="button" data-v="marit">Marit</button><button type="button" data-v="daniel">Daniel</button></div>
+</header>
+
+<style>
+.werk{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+.podium{background:#E9F0FA;padding:28px;display:flex;flex-direction:column;align-items:center;gap:22px;position:sticky;top:0;min-height:calc(100vh - 76px);justify-content:center}
+#groot{--v:1;width:min(100%,calc((100vh - 300px)*var(--v)));min-width:min(100%,260px);touch-action:pan-y}
+#groot svg{display:block;width:100%;height:auto}#groot svg svg{width:initial;height:initial}
+#groot #foto{cursor:grab;touch-action:none}#groot.sleept #foto{cursor:grabbing}
+.tik{cursor:pointer}#groot .tik:hover{fill:#1E64C855}
+.uitleg{margin:0;font-size:16px;text-align:center}
+#formaten{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#formaten label{display:grid;grid-template-columns:auto auto;column-gap:12px;align-items:center;align-content:center;padding:8px 16px 8px 10px;background:#fff;cursor:pointer;border:2px solid #fff}
+#formaten label:has(:checked){border-color:var(--b)}
+#formaten input{position:absolute;opacity:0}
+#formaten .mini{grid-row:1/3}.mini svg{display:block;height:58px;width:auto}.mini svg svg{height:initial;width:initial}
+#formaten b{font-weight:600;align-self:end}#formaten small{font-size:14px;align-self:start}
+</style>
+<div class="werk">
+<section class="podium" aria-label="Voorbeeld">
+<div id="groot"></div>
+<p class="uitleg">Sleep de foto om ze goed te zetten. Klik in het patchboard om de kabel te verplaatsen.</p>
+<div id="formaten" role="radiogroup" aria-label="Formaat"></div>
+</section>
+
+<style>
+.paneel{padding:26px 28px 40px;display:flex;flex-direction:column;gap:28px}
+.veld{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.veld+.veld,.rij+.veld{margin-top:12px}
+.veld input,.veld textarea{font:inherit;font-weight:400;font-size:17px;padding:10px 12px;border:1px solid #6B7A90;background:#fff;color:inherit;width:100%;border-radius:0;resize:vertical}
+.rij{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rij .veld+.veld{margin-top:0}
+.let{background:var(--o);padding:8px 12px;margin:10px 0 0;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
+.schuif{display:block;margin-top:14px;font-weight:500}
+.board{display:flex;gap:18px;align-items:center}
+#gaten{display:grid;grid-template-columns:repeat(5,34px);border:2px solid var(--b);padding:6px;flex:none}
+#gaten label{height:34px;display:grid;place-items:center;cursor:pointer;position:relative}
+#gaten input{position:absolute;opacity:0}
+#gaten i{width:11px;height:11px;border-radius:50%;background:var(--b)}
+#gaten label:hover i{width:19px;height:19px}
+#gaten :checked+i{width:28px;height:28px;background:radial-gradient(circle,var(--o) 5px,#000 5.6px)}
+.board p{margin:0;font-size:16px}
+#iconen{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+#iconen label{cursor:pointer;position:relative;display:block}
+#iconen input{position:absolute;opacity:0}
+#iconen svg{display:block;width:100%;height:auto}
+#iconen :checked+svg{outline:4px solid #000;outline-offset:-1px}
+.bewaar{display:flex;flex-wrap:wrap;gap:10px;border-top:2px solid var(--b);padding-top:24px}
+#alles{background:var(--b);color:#fff;flex:1 1 100%;font-size:19px;min-height:54px}#alles:hover{background:#164C99}
+.bewaar button+button{flex:1 1 130px}
+#melding{flex:1 1 100%;margin:0;min-height:24px;font-size:16px}
+@media(max-width:900px){.werk{grid-template-columns:minmax(0,1fr)}.podium{position:static;min-height:0;padding:16px}#groot{width:min(100%,calc(62vh*var(--v)))}.paneel{padding:24px 16px 40px}.kop{padding:14px 16px}.vb{margin:0}#formaten{gap:6px}#formaten label{padding:6px 10px 6px 6px;column-gap:8px}.mini svg{height:44px}#formaten small{display:none}#formaten b{align-self:center;grid-row:1/3;grid-column:2}}
+</style>
+<form class="paneel" onsubmit="return false">
+<section>
+<h2>Foto</h2>
+<label class="knop"><input class="weg" type="file" id="bestand" accept="image/*">Kies een foto</label>
+<label class="schuif">Zoom<input type="range" id="zoom" min="0" max="100" value="0"></label>
+</section>
+
+<section>
+<h2>Tekst</h2>
+<div class="rij">
+<label class="veld">Voornaam<input id="voornaam" autocomplete="off" maxlength="40"></label>
+<label class="veld">Achternaam<input id="achternaam" autocomplete="off" maxlength="40"></label>
+</div>
+<label class="veld">Onderwerp<textarea id="onderwerp" rows="2" maxlength="160"></textarea></label>
+<p class="let" id="telang" hidden>Het onderwerp is te lang voor minstens één formaat. Kort het wat in.</p>
+</section>
+
+<section>
+<h2>Waar vertrekt de kabel?</h2>
+<div class="board"><div id="gaten" role="radiogroup" aria-label="Startpunt van de kabel"></div><p>Geef elke aflevering een ander gaatje.</p></div>
+</section>
+
+<section>
+<h2>Onderaan de kabel</h2>
+<div id="iconen" role="radiogroup" aria-label="Ampersand of icoon"></div>
+</section>
+
+<section class="bewaar">
+<button type="button" id="alles">Bewaar de drie formaten</button>
+<button type="button" id="een">Enkel dit formaat</button>
+<button type="button" id="vector">SVG voor Illustrator</button>
+<p id="melding" role="status"></p>
+</section>
+</form>
+</div>
+
+<script src="data/letters.js"></script>
+<script src="data/iconen.js"></script>
+<script src="data/voorbeelden.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
