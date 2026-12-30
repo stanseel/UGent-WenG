@@ -89,7 +89,7 @@ function kolom(X, b, hoogPatch, hoogTotaal, bochten, a) {
   }
   const icoon = ICONEN.find(t => t.id === staat.onder);
   const onder = icoon ? `<svg x="0" y="${n(tot - 375)}" width="375" height="375" viewBox="0 0 544 544" overflow="hidden">${icoon.svg}</svg>`
-                      : `<g transform="translate(53 ${n(tot - 337)}) scale(.67) translate(-96 -58)">${AMPERSAND}</g>`;
+                      : `<g transform="translate(187.5 ${n(tot - 187.5)}) scale(.6) translate(-298 -293)">${AMPERSAND}</g>`;
   return `<g transform="translate(${n(X)} 0) scale(${k.toFixed(5)})">` + vlak(0, 0, 375, hp, W) + vlak(0, hp, 375, tot - hp, O) + st + bus(px, py, 34) + bus(187.5, n(y), 40)
     + lijn(`M${px} ${n(py)}V${n(hp + .5)}`, K) + bol(px, py, 15, K)
     + lijn(`M${px} ${n(hp)}V${n(y0 - ra)}A${n(ra)} ${n(ra)} 0 0 ${re ? 0 : 1} ${n(px + s * ra)} ${n(y0)}${d}H187.5`, B) + bol(187.5, y, 15, B) + onder + `<g class="tikken">${tik}</g></g>`;
@@ -169,7 +169,7 @@ function vul(v) {
 }
 
 $('gaten').innerHTML = Array.from({ length: 25 }, (_, q) => `<label title="Kolom ${q % 5 + 1}, rij ${(q / 5 | 0) + 1}"><input type="radio" name="gat" value="${q % 5},${q / 5 | 0}" aria-label="Kolom ${q % 5 + 1}, rij ${(q / 5 | 0) + 1}"><i></i></label>`).join('');
-$('iconen').innerHTML = `<label title="Ampersand"><input type="radio" name="onder" value="ampersand" aria-label="Ampersand"><svg viewBox="0 0 544 544"><rect width="544" height="544" fill="${O}"/><g transform="translate(0 -2) scale(.92)">${AMPERSAND}</g></svg></label>`
+$('iconen').innerHTML = `<label title="Ampersand"><input type="radio" name="onder" value="ampersand" aria-label="Ampersand"><svg viewBox="0 0 544 544"><rect width="544" height="544" fill="${O}"/><g transform="translate(272 272) scale(.81) translate(-298 -293)">${AMPERSAND}</g></svg></label>`
   + ICONEN.map(t => `<label title="${t.naam}"><input type="radio" name="onder" value="${t.id}" aria-label="${t.naam}"><svg viewBox="0 0 544 544">${t.svg}</svg></label>`).join('');
 $('formaten').innerHTML = Object.entries(FORMATEN).map(([f, w]) => `<label><input type="radio" name="formaat" value="${f}"><span id="mini-${f}" class="mini" aria-hidden="true"></span><b>${w.naam}</b><small>${w.uit} × ${Math.round(w.uit * w.h / w.b)}</small></label>`).join('');
 
