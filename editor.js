@@ -11,7 +11,9 @@ const FORMATEN = {
 };
 
 const staat = { formaat: 'vierkant', voornaam: '', achternaam: '', onderwerp: '', gat: [1, 2], onder: 'ampersand',
-                foto: null, fb: 0, fh: 0, fx: .5, fy: .42, k: 1, eigen: false };
+                bron: null, foto: null, fb: 0, fh: 0, fx: .5, fy: .42, k: 1, licht: 0, contrast: 0,
+                apart: {} /* formaten met een eigen fotoplaats: { story: { fx, fy, k } } */ };
+const plek = f => staat.apart[f] || staat;
 
 /* ---------- tekenen ---------- */
 const n = v => +v.toFixed(2);
@@ -58,16 +60,18 @@ function onderwerp(t, x, y, b, h, max, min, kl, lh) {
   return { svg: tekst(F, r, x, y, H, kl, lh), te };
 }
 
-function foto(x, y, b, h, H, cy) {
+function foto(f, x, y, b, h, H, cy) {
   if (!staat.foto) return `<g id="foto"><rect x="${x}" y="${y}" width="${b}" height="${h}" fill="#D9DEE6"/></g>`;
-  const p = plaats(b, h, H, cy);
-  return `<svg id="foto" x="${x}" y="${y}" width="${b}" height="${h}" viewBox="0 0 ${b} ${h}" overflow="hidden"><image id="beeld" x="${n(p.x)}" y="${n(p.y)}" width="${n(p.b)}" height="${n(p.h)}" preserveAspectRatio="none" href="${staat.foto}"/></svg>`;
+  const p = plaats(f, b, h, H, cy);
+  return `<svg id="foto" x="${x}" y="${y}" width="${b}" height="${h}" viewBox="0 0 ${b} ${h}" overflow="hidden"><image id="beeld" x="${n(p.x)}" y="${n(p.y)}" width="${n(p.b)}" height="${n(p.h)}" preserveAspectRatio="none" href="${staat.foto}"/></svg>`
+    + `<g class="hulp" fill="none" stroke="${O}" stroke-width="${n(b / 190)}" stroke-dasharray="${n(b / 60)} ${n(b / 80)}"><ellipse cx="${n(x + b / 2)}" cy="${n(y + h * cy)}" rx="${n(H * .36)}" ry="${n(H * .5)}"/><path d="M${n(x + b / 2 - H * .36)} ${n(y + h * cy - H * .02)}h${n(H * .72)}"/></g>`;
 }
-/* fx, fy: het punt van de foto dat in het midden van het gezichtsvak hoort */
-function plaats(b, h, H, cy) {
-  const { fb, fh } = staat, s = Math.max(b / fb, h / fh, staat.k * H / 697.5);
-  const kl = (v, m) => Math.min(0, Math.max(m, v));
-  return { s, b: fb * s, h: fh * s, x: kl(b / 2 - staat.fx * fb * s, b - fb * s), y: kl(h * cy - staat.fy * fh * s, h - fh * s) };
+/* fx, fy: het punt van de foto dat in het midden van het gezichtsvak komt.
+   Is er aan een kant te weinig foto, dan wordt ze net genoeg vergroot. */
+function plaats(f, b, h, H, cy) {
+  const { fb, fh } = staat, { fx, fy, k } = plek(f);
+  const s = Math.max(b / fb, h / fh, k * H / 697.5, b / 2 / (fx * fb), b / 2 / ((1 - fx) * fb), h * cy / (fy * fh), h * (1 - cy) / ((1 - fy) * fh));
+  return { s, b: fb * s, h: fh * s, x: b / 2 - fx * fb * s, y: h * cy - fy * fh * s };
 }
 
 function kolom(X, b, hoogPatch, hoogTotaal, bochten, a) {
@@ -98,7 +102,7 @@ const MAAT = { vierkant: { x: 0, y: 375, b: 1125, h: 1125, H: 697.5, cy: .52 }, 
 function teken(f) {
   const { b, h } = FORMATEN[f], F = LETTERS.normaal, V = LETTERS.vet, z = MAAT[f];
   const naam = [HOOFD(staat.voornaam.trim()), HOOFD(staat.achternaam.trim())].filter(Boolean), on = HOOFD(staat.onderwerp);
-  const ft = foto(z.x, z.y, z.b, z.h, z.H, z.cy); let o, t;
+  const ft = foto(f, z.x, z.y, z.b, z.h, z.H, z.cy); let o, t;
   if (f === 'vierkant') {
     t = onderwerp(on, 752, 88, 325, 205, 38, 24, W, 1.36);
     o = vlak(0, 0, 1125, 375, B) + ft + kolom(1125, 375, 375, 1500, 4, 62.5) + tekst(F, naam, 72, 84, passend(F, naam, 86, 620), W, 1.42, true) + t.svg;
@@ -112,30 +116,30 @@ function teken(f) {
   return { te: t.te, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}">${o}</svg>` };
 }
 
-/* ---------- foto: vanzelf zwart-wit met vaste helderheid ---------- */
-async function laadFoto(src, extra) {
-  const im = new Image(); im.src = src; await im.decode();
-  const s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-  c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height);
-  const p = x.getImageData(0, 0, c.width, c.height), d = p.data, hist = new Uint32Array(256), tot = d.length / 4;
-  for (let i = 0; i < d.length; i += 4) hist[d[i] = Math.round(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2])]++;
-  const grens = q => { let s = 0, v = 0; while (v < 255 && (s += hist[v]) < q * tot) v++; return v; };
-  const lo = grens(.01), hi = Math.max(lo + 10, grens(.99)), rek = v => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
-  let gem = 0; for (let v = 0; v < 256; v++) gem += rek(v) * hist[v] / tot;
-  const g = Math.min(1.05, Math.max(.55, Math.log(.58) / Math.log(Math.min(.95, Math.max(.05, gem)))));
-  const tab = Uint8Array.from({ length: 256 }, (_, v) => rek(v) ** g * 240 + 6);
-  for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = tab[d[i]];
-  x.putImageData(p, 0, 0);
-  Object.assign(staat, { foto: c.toDataURL('image/jpeg', .9), fb: c.width, fh: c.height, fx: .5, fy: .42 }, extra);
-  const min = 1125 / Math.min(c.width, c.height);
-  staat.k = extra?.hoofd ? 697.5 / (extra.hoofd * c.height) : extra?.k ?? min * 1.15;
-  delete staat.hoofd; bronBeeld = await maakBeeld(staat.foto); zetZoom();
-}
-let bronBeeld = null;
+/* ---------- foto: zwart-wit via zilver.js ---------- */
+const grens = (v, a, b) => Math.min(b, Math.max(a, v));
+let klaar = null, bronBeeld = null, doek = null, begin = {};
 async function maakBeeld(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
+async function laadFoto(src, extra = {}) {
+  const im = await maakBeeld(src), s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+  doek = document.createElement('canvas'); doek.width = Math.round(im.naturalWidth * s); doek.height = Math.round(im.naturalHeight * s);
+  const x = doek.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, doek.width, doek.height);
+  const b = doek.width, h = doek.height, bron = src.startsWith('data:') ? src : doek.toDataURL('image/jpeg', .92);
+  klaar = Zilver.bereid(x.getImageData(0, 0, b, h));
+  const min = 1125 / Math.min(b, h), k = extra.hoofd ? 697.5 / (extra.hoofd * h) : min * 1.1;
+  /* beginplaats: gezicht iets boven het midden, zonder extra te moeten vergroten */
+  const ruim = 1125 / (k * h);
+  begin = { fx: extra.fx ?? .5, fy: extra.fy ?? grens(.42, ruim * .52, 1 - ruim * .48), k };
+  Object.assign(staat, { bron, fb: b, fh: h, licht: 0, contrast: 0, apart: {} }, begin);
+  await ontwikkel();
+}
+async function ontwikkel() {
+  const x = doek.getContext('2d'), uit = x.createImageData(staat.fb, staat.fh);
+  x.putImageData(Zilver.ontwikkel(klaar, uit, staat.licht, staat.contrast), 0, 0);
+  staat.foto = doek.toDataURL('image/jpeg', .9); bronBeeld = await maakBeeld(staat.foto);
+}
 const minK = () => 1125 / Math.min(staat.fb, staat.fh);
-function zetZoom() { $('zoom').value = Math.round(Math.log(Math.max(1, staat.k / minK())) / Math.log(4) * 100); }
+const alsZoom = k => Math.round(Math.log(Math.max(1, k / minK())) / Math.log(4) * 100);
 
 /* ---------- scherm ---------- */
 const toon = f => { const t = teken(f); $('mini-' + f).innerHTML = t.svg; return t; };
@@ -144,12 +148,19 @@ function ververs() {
   const w = FORMATEN[staat.formaat]; $('groot').style.setProperty('--v', w.b / w.h);
   let te = false; for (const f in FORMATEN) te = toon(f).te || te;
   $('telang').hidden = !te;
+  zetSchuiven();
   document.querySelectorAll('[name=formaat]').forEach(e => e.checked = e.value === staat.formaat);
   document.querySelectorAll('[name=gat]').forEach(e => e.checked = e.value === staat.gat.join());
   document.querySelectorAll('[name=onder]').forEach(e => e.checked = e.value === staat.onder);
 }
+function zetSchuiven() {
+  const p = plek(staat.formaat);
+  $('zoom').value = alsZoom(p.k); $('hor').value = Math.round((1 - p.fx) * 100); $('ver').value = Math.round((1 - p.fy) * 100);
+  $('licht').value = staat.licht * 100; $('contrast').value = staat.contrast * 100; $('apart').checked = !!staat.apart[staat.formaat];
+  $('apartnaam').textContent = FORMATEN[staat.formaat].naam.toLowerCase();
+}
 function schuif() { /* enkel het beeld verplaatsen, zodat slepen vlot blijft */
-  const z = MAAT[staat.formaat], p = plaats(z.b, z.h, z.H, z.cy), e = $('groot').querySelector('#beeld');
+  const z = MAAT[staat.formaat], p = plaats(staat.formaat, z.b, z.h, z.H, z.cy), e = $('groot').querySelector('#beeld');
   if (e) for (const [a, v] of [['x', p.x], ['y', p.y], ['width', p.b], ['height', p.h]]) e.setAttribute(a, n(v));
 }
 function vul(v) {
@@ -170,35 +181,54 @@ document.addEventListener('change', e => {
   else return;
   ververs();
 });
-$('zoom').addEventListener('input', e => { staat.k = minK() * 4 ** (e.target.value / 100); schuif(); });
-$('zoom').addEventListener('change', ververs);
+/* plaats van de foto: zoom, links-rechts, op-neer */
+for (const id of ['zoom', 'hor', 'ver']) {
+  $(id).addEventListener('input', e => {
+    const p = plek(staat.formaat), v = +e.target.value;
+    if (id === 'zoom') p.k = minK() * 4 ** (v / 100); else p[id === 'hor' ? 'fx' : 'fy'] = 1 - v / 100;
+    $('groot').classList.add('stelt'); schuif();
+  });
+  $(id).addEventListener('change', () => { $('groot').classList.remove('stelt'); ververs(); });
+}
+$('apart').addEventListener('change', e => {
+  const f = staat.formaat; if (e.target.checked) { const { fx, fy, k } = staat; staat.apart[f] = { fx, fy, k }; } else delete staat.apart[f];
+  ververs();
+});
+/* licht en contrast */
+let bezig = false, opnieuw = false;
+async function stelBij() { if (bezig) { opnieuw = true; return; } bezig = true; do { opnieuw = false; await ontwikkel(); ververs(); } while (opnieuw); bezig = false; }
+for (const id of ['licht', 'contrast']) $(id).addEventListener('input', e => { staat[id] = e.target.value / 100; stelBij(); });
+$('herstel').addEventListener('click', () => { Object.assign(staat, begin, { apart: {}, licht: 0, contrast: 0 }); stelBij(); });
 
 async function kies(bestand) {
   if (!bestand) return; melding('');
   const u = URL.createObjectURL(bestand);
-  try { await laadFoto(u, { eigen: true }); ververs(); } catch { melding('Deze foto kan ik niet openen. Bewaar ze als JPG of PNG en probeer opnieuw.'); }
+  try { await laadFoto(u); ververs(); } catch { melding('Deze foto kan ik niet openen. Bewaar ze als JPG of PNG en probeer opnieuw.'); }
   URL.revokeObjectURL(u);
 }
 $('bestand').addEventListener('change', e => { kies(e.target.files[0]); e.target.value = ''; });
 for (const t of ['dragover', 'drop']) document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop') kies([...e.dataTransfer.files].find(f => f.type.startsWith('image/'))); });
 
 /* slepen in de foto, klikken in het patchboard */
-let greep = null;
+let greep = null, greepTijd;
 $('groot').addEventListener('pointerdown', e => {
   const tik = e.target.closest('.tik');
   if (tik) { staat.gat = [+tik.dataset.i, +tik.dataset.j]; ververs(); return; }
   if (!e.target.closest('#foto') || !staat.foto) return;
-  const z = MAAT[staat.formaat], p = plaats(z.b, z.h, z.H, z.cy);
-  staat.fx = (z.b / 2 - p.x) / p.b; staat.fy = (z.h * z.cy - p.y) / p.h;
-  greep = { x: e.clientX, y: e.clientY, fx: staat.fx, fy: staat.fy, p, z, schaal: $('groot').querySelector('svg').getBoundingClientRect().width / FORMATEN[staat.formaat].b };
+  const z = MAAT[staat.formaat], q = plek(staat.formaat);
+  greep = { x: e.clientX, y: e.clientY, z, q, schaal: $('groot').querySelector('svg').getBoundingClientRect().width / FORMATEN[staat.formaat].b };
   $('groot').setPointerCapture(e.pointerId); $('groot').classList.add('sleept');
 });
 $('groot').addEventListener('pointermove', e => {
-  if (!greep) return; const { p, z } = greep, kl = (v, a, b) => Math.min(b, Math.max(a, v));
-  staat.fx = kl(greep.fx - (e.clientX - greep.x) / greep.schaal / p.b, z.b / 2 / p.b, 1 - z.b / 2 / p.b);
-  staat.fy = kl(greep.fy - (e.clientY - greep.y) / greep.schaal / p.h, z.h * z.cy / p.h, 1 - z.h * (1 - z.cy) / p.h);
-  schuif();
+  if (!greep) return; const { z, q, schaal } = greep, p = plaats(staat.formaat, z.b, z.h, z.H, z.cy);
+  q.fx = grens(q.fx - (e.clientX - greep.x) / schaal / p.b, .1, .9); q.fy = grens(q.fy - (e.clientY - greep.y) / schaal / p.h, .1, .9);
+  greep.x = e.clientX; greep.y = e.clientY; schuif();
 });
+/* knijpen op een trackpad, of ctrl + scrollen */
+$('groot').addEventListener('wheel', e => {
+  if (!e.ctrlKey || !e.target.closest('#foto')) return; e.preventDefault();
+  const p = plek(staat.formaat); p.k = grens(p.k * Math.exp(-e.deltaY / 200), minK(), minK() * 4); schuif(); zetSchuiven(); clearTimeout(greepTijd); greepTijd = setTimeout(ververs, 200);
+}, { passive: false });
 for (const t of ['pointerup', 'pointercancel']) $('groot').addEventListener(t, () => { if (greep) { greep = null; $('groot').classList.remove('sleept'); ververs(); } });
 
 /* ---------- bewaren ---------- */
@@ -218,9 +248,9 @@ const stam = f => ['wijs-geletterd', staat.voornaam, staat.achternaam, f].join('
 async function png(f) {
   const w = FORMATEN[f], s = w.uit / w.b, z = MAAT[f], c = document.createElement('canvas'); c.width = w.uit; c.height = Math.round(w.h * s);
   const x = c.getContext('2d'); x.scale(s, s);
-  if (bronBeeld) { const p = plaats(z.b, z.h, z.H, z.cy); x.save(); x.beginPath(); x.rect(z.x, z.y, z.b, z.h); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(bronBeeld, z.x + p.x, z.y + p.y, p.b, p.h); x.restore(); }
+  if (bronBeeld) { const p = plaats(f, z.b, z.h, z.H, z.cy); x.save(); x.beginPath(); x.rect(z.x, z.y, z.b, z.h); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(bronBeeld, z.x + p.x, z.y + p.y, p.b, p.h); x.restore(); }
   /* de foto staat al op het canvas; de rest komt er als vectorlaag bovenop */
-  const doc = new DOMParser().parseFromString(teken(f).svg, 'image/svg+xml'); doc.getElementById('foto').remove(); doc.querySelector('.tikken').remove();
+  const doc = new DOMParser().parseFromString(teken(f).svg, 'image/svg+xml'); doc.getElementById('foto').remove(); for (const q of ['.tikken', '.hulp']) doc.querySelector(q)?.remove();
   doc.documentElement.setAttribute('width', c.width); doc.documentElement.setAttribute('height', c.height);
   const laag = await maakBeeld('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(doc)));
   x.drawImage(laag, 0, 0, w.b, w.h);
@@ -241,19 +271,19 @@ async function zip(bestanden) {
 async function werk(knop, doe) { const alle = document.querySelectorAll('.bewaar button'); alle.forEach(b => b.disabled = true); melding('Even geduld…'); try { await doe(); } catch (e) { console.error(e); melding('Er liep iets mis bij het maken van het beeld. Probeer het opnieuw.'); } alle.forEach(b => b.disabled = false); }
 $('alles').addEventListener('click', e => werk(e.target, async () => { const l = []; for (const f in FORMATEN) l.push([stam(f) + '.png', await png(f)]); await bewaar(stam('') + '.zip', await zip(l)); }));
 $('een').addEventListener('click', e => werk(e.target, async () => bewaar(stam(staat.formaat) + '.png', await png(staat.formaat))));
-$('vector').addEventListener('click', e => werk(e.target, async () => { const d = new DOMParser().parseFromString(teken(staat.formaat).svg, 'image/svg+xml'); d.querySelector('.tikken').remove(); await bewaar(stam(staat.formaat) + '.svg', new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' })); }));
+$('vector').addEventListener('click', e => werk(e.target, async () => { const d = new DOMParser().parseFromString(teken(staat.formaat).svg, 'image/svg+xml'); for (const q of ['.tikken', '.hulp']) d.querySelector(q)?.remove(); await bewaar(stam(staat.formaat) + '.svg', new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' })); }));
 
-$('voorbeelden').addEventListener('click', async e => { const v = VOORBEELDEN.find(t => t.id === e.target.dataset.v); if (!v) return; vul(v); await laadFoto(v.foto, { fx: v.fx, fy: v.fy, hoofd: v.hoofd, eigen: false }); ververs(); });
+$('voorbeelden').addEventListener('click', async e => { const v = VOORBEELDEN.find(t => t.id === e.target.dataset.v); if (!v) return; vul(v); await laadFoto(v.foto, { fx: v.fx, fy: v.fy, hoofd: v.hoofd }); ververs(); });
 
 $('merk').innerHTML = (() => { const F = LETTERS.vet, b = breedte(F, PODCAST) * 100 / F.cap; return `<svg viewBox="0 0 ${n(b)} 102" role="img" aria-label="Wijs &amp; Geletterd">${tekst(F, [PODCAST], 0, 1, 100, O, 1)}</svg>`; })();
 
 /* ---------- start (en herstel na een nieuwe versie van de pagina) ---------- */
 async function start(d) {
   const v = VOORBEELDEN[0]; vul(d?.voornaam !== undefined ? d : v);
-  if (d?.foto) { const { fx, fy, k, eigen } = d; Object.assign(staat, { formaat: d.formaat, foto: d.foto, fb: d.fb, fh: d.fh, fx, fy, k, eigen }); bronBeeld = await maakBeeld(d.foto); zetZoom(); }
+  if (d?.bron) { const { formaat, fx, fy, k, licht, contrast, apart } = d; await laadFoto(d.bron); Object.assign(staat, { formaat, fx, fy, k, licht, contrast, apart }); if (licht || contrast) await ontwikkel(); }
   else await laadFoto(v.foto, { fx: v.fx, fy: v.fy, hoofd: v.hoofd });
   ververs();
 }
-const warm = window.claude?.hot; warm?.snapshot?.(() => ({ ...staat }));
+const warm = window.claude?.hot; warm?.snapshot?.(() => ({ ...staat, foto: null }));
 warm?.ready ? warm.ready(start) : start(warm?.data);
 }

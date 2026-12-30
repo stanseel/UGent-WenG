@@ -5,7 +5,8 @@ Ontwerp: Stijn Anseel, STANS.
 
 ## Wat kan je ermee
 
-- Een foto kiezen. Ze wordt vanzelf zwart-wit, met een vaste helderheid. Uitsnijden hoeft niet: slepen en zoomen volstaat.
+- Een foto kiezen. Ze wordt vanzelf zilverig zwart-wit, ook bij geel licht of tegenlicht. Bijsturen kan met Licht en Contrast.
+- De foto verplaatsen: slepen, of met de schuiven. Indien nodig apart per formaat. Uitsnijden hoeft niet.
 - Voornaam, achternaam en onderwerp typen. De tekst past zich aan de ruimte aan.
 - Kiezen in welk gaatje van het patchboard de kabel vertrekt (25 posities).
 - Onderaan de ampersand of een van de 15 iconen zetten.
@@ -23,7 +24,8 @@ Online zetten kan op elke gewone webserver, of met GitHub Pages.
 | Bestand | Inhoud |
 | --- | --- |
 | `index.html` | Pagina en opmaak |
-| `editor.js` | Tekenen, foto verwerken en bewaren |
+| `editor.js` | Tekenen, foto plaatsen en bewaren |
+| `zilver.js` | Omzetting naar zilverig zwart-wit |
 | `data/iconen.js` | De illustraties en de ampersand |
 | `data/letters.js` | Lettervormen van UGent Panno Text, enkel voor UGent |
 | `data/voorbeelden.js` | Twee fictieve gasten als voorbeeld |
@@ -32,4 +34,5 @@ Online zetten kan op elke gewone webserver, of met GitHub Pages.
 
 - Formaten en exportgrootte: `FORMATEN` en `MAAT` in `editor.js`.
 - Plaats van de teksten: de functie `teken`.
+- De zwart-witstijl: bovenaan `ontwikkel` in `zilver.js` staan de sterkte van de S-curve (`S`) en van het detail (`D`).
 - Een icoon toevoegen: een regel in `data/iconen.js`, getekend op 544 x 544.

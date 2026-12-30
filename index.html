@@ -40,6 +40,7 @@ button:disabled{opacity:.5;cursor:wait}
 #groot{--v:1;width:min(100%,calc((100vh - 300px)*var(--v)));min-width:min(100%,260px);touch-action:pan-y}
 #groot svg{display:block;width:100%;height:auto}#groot svg svg{width:initial;height:initial}
 #groot #foto{cursor:grab;touch-action:none}#groot.sleept #foto{cursor:grabbing}
+.hulp{opacity:0;pointer-events:none;transition:opacity .15s}#groot.sleept .hulp,#groot.stelt .hulp{opacity:1}
 .tik{cursor:pointer}#groot .tik:hover{fill:#1E64C855}
 .uitleg{margin:0;font-size:16px;text-align:center}
 #formaten{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
@@ -52,7 +53,7 @@ button:disabled{opacity:.5;cursor:wait}
 <div class="werk">
 <section class="podium" aria-label="Voorbeeld">
 <div id="groot"></div>
-<p class="uitleg">Sleep de foto om ze goed te zetten. Klik in het patchboard om de kabel te verplaatsen.</p>
+<p class="uitleg">Sleep de foto op haar plaats. Klik in het patchboard om de kabel te verplaatsen.</p>
 <div id="formaten" role="radiogroup" aria-label="Formaat"></div>
 </section>
 
@@ -64,7 +65,9 @@ button:disabled{opacity:.5;cursor:wait}
 .rij{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rij .veld+.veld{margin-top:0}
 .let{background:var(--o);padding:8px 12px;margin:10px 0 0;font-size:16px}
 input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
-.schuif{display:block;margin-top:14px;font-weight:500}
+.knoppen{display:flex;flex-wrap:wrap;gap:10px}
+.schuiven{display:grid;gap:4px;margin-top:14px}.schuiven label{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;font-weight:500}
+.vink{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;cursor:pointer}.vink input{width:22px;height:22px;accent-color:var(--b);margin:0;flex:none}
 .board{display:flex;gap:18px;align-items:center}
 #gaten{display:grid;grid-template-columns:repeat(5,34px);border:2px solid var(--b);padding:6px;flex:none}
 #gaten label{height:34px;display:grid;place-items:center;cursor:pointer;position:relative}
@@ -87,8 +90,15 @@ input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
 <form class="paneel" onsubmit="return false">
 <section>
 <h2>Foto</h2>
-<label class="knop"><input class="weg" type="file" id="bestand" accept="image/*">Kies een foto</label>
-<label class="schuif">Zoom<input type="range" id="zoom" min="0" max="100" value="0"></label>
+<div class="knoppen"><label class="knop"><input class="weg" type="file" id="bestand" accept="image/*">Kies een foto</label><button type="button" id="herstel">Herstel de foto</button></div>
+<div class="schuiven">
+<label>Zoom<input type="range" id="zoom" min="0" max="100" value="0"></label>
+<label>Links of rechts<input type="range" id="hor" min="10" max="90" value="50"></label>
+<label>Op of neer<input type="range" id="ver" min="10" max="90" value="58"></label>
+<label>Licht<input type="range" id="licht" min="-100" max="100" value="0"></label>
+<label>Contrast<input type="range" id="contrast" min="-100" max="100" value="0"></label>
+</div>
+<label class="vink"><input type="checkbox" id="apart"><span>Foto apart plaatsen voor <span id="apartnaam">vierkant</span></span></label>
 </section>
 
 <section>
@@ -123,6 +133,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
 <script src="data/letters.js"></script>
 <script src="data/iconen.js"></script>
 <script src="data/voorbeelden.js"></script>
+<script src="zilver.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
