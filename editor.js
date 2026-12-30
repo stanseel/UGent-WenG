@@ -65,7 +65,7 @@ function foto(f, x, y, b, h, H, cy) {
   if (!staat.foto) return `<g id="foto"><rect x="${x}" y="${y}" width="${b}" height="${h}" fill="#D9DEE6"/></g>`;
   const p = plaats(f, b, h, H, cy);
   return `<svg id="foto" x="${x}" y="${y}" width="${b}" height="${h}" viewBox="0 0 ${b} ${h}" overflow="hidden"><image id="beeld" x="${n(p.x)}" y="${n(p.y)}" width="${n(p.b)}" height="${n(p.h)}" preserveAspectRatio="none" href="${staat.foto}"/></svg>`
-    + `<g class="hulp" fill="none" stroke="${O}" stroke-width="${n(b / 190)}" stroke-dasharray="${n(b / 60)} ${n(b / 80)}"><ellipse cx="${n(x + b / 2)}" cy="${n(y + h * cy)}" rx="${n(H * .36)}" ry="${n(H * .5)}"/><path d="M${n(x + b / 2 - H * .36)} ${n(y + h * cy - H * .02)}h${n(H * .72)}"/></g>`;
+    + `<g class="hulp" fill="none" stroke="${O}" stroke-width="${n(b / 190)}" stroke-dasharray="${n(b / 60)} ${n(b / 80)}"><ellipse cx="${n(x + b / 2)}" cy="${n(y + h * cy)}" rx="${n(H * .36)}" ry="${n(H * .5)}"/><path d="M${n(x + b / 2 - H * .36)} ${n(y + h * cy - H * .03)}h${n(H * .72)}"/></g>`;
 }
 /* fx, fy: het punt van de foto dat in het midden van het gezichtsvak komt.
    Is er aan een kant te weinig foto, dan wordt ze net genoeg vergroot. */
@@ -98,7 +98,7 @@ function kolom(X, b, hoogPatch, hoogTotaal, bochten, a) {
 
 const HOOFD = s => s.toLocaleUpperCase('nl').replace(/ẞ/g, 'SS');
 const PODCAST = 'WIJS & GELETTERD';
-const MAAT = { vierkant: { x: 0, y: 375, b: 1125, h: 1125, H: 697.5, cy: .52 }, story: { x: 0, y: 630, b: 810, h: 1020, H: 690, cy: .47 }, liggend: { x: 416.25, y: 0, b: 627, h: 627, H: 388.7, cy: .52 } };
+const MAAT = { vierkant: { x: 0, y: 375, b: 1125, h: 1125, H: 697.5, cy: .42 }, story: { x: 0, y: 630, b: 810, h: 1020, H: 690, cy: .39 }, liggend: { x: 416.25, y: 0, b: 627, h: 627, H: 388.7, cy: .42 } };
 
 function teken(f) {
   const { b, h } = FORMATEN[f], F = LETTERS.normaal, V = LETTERS.vet, z = MAAT[f];
@@ -127,10 +127,10 @@ async function laadFoto(src, extra = {}) {
   const x = doek.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, doek.width, doek.height);
   const b = doek.width, h = doek.height, bron = src.startsWith('data:') ? src : doek.toDataURL('image/jpeg', .92);
   klaar = Zilver.bereid(x.getImageData(0, 0, b, h));
-  const min = 1125 / Math.min(b, h), k = extra.hoofd ? 697.5 / (extra.hoofd * h) : min * 1.1;
+  const min = 1125 / Math.min(b, h), k = extra.hoofd ? 697.5 / (extra.hoofd * h) : min * 1.04;
   /* beginplaats: gezicht iets boven het midden, zonder extra te moeten vergroten */
   const ruim = 1125 / (k * h);
-  begin = { fx: extra.fx ?? .5, fy: extra.fy ?? grens(.42, ruim * .52, 1 - ruim * .48), k };
+  begin = { fx: extra.fx ?? .5, fy: extra.fy ?? grens(.38, ruim * .42, 1 - ruim * .58), k };
   Object.assign(staat, { bron, fb: b, fh: h, licht: 0, contrast: 0, apart: {} }, begin);
   await ontwikkel();
 }
