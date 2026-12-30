@@ -90,7 +90,7 @@ function kolom(X, b, hoogPatch, hoogTotaal, bochten, a) {
   const icoon = ICONEN.find(t => t.id === staat.onder);
   const onder = icoon ? `<svg x="0" y="${n(tot - 375)}" width="375" height="375" viewBox="0 0 544 544" overflow="hidden">${icoon.svg}</svg>`
                       : `<g transform="translate(187.5 ${n(tot - 187.5)}) scale(.6) translate(-298 -293)">${AMPERSAND}</g>`;
-  return `<g transform="translate(${n(X)} 0) scale(${k.toFixed(5)})">` + vlak(0, 0, 375, hp, W) + vlak(0, hp, 375, tot - hp, O) + st + bus(px, py, 34) + bus(187.5, n(y), 40)
+  return `<g transform="translate(${n(X)} 0) scale(${k.toFixed(5)})">` + vlak(0, 0, 375, hp, W) + vlak(0, hp, 375, tot - hp, O) + st + bol(px, py, 37, K) + bol(px, py, 24.5, O) + bus(187.5, n(y), 40)
     + lijn(`M${px} ${n(py)}V${n(hp + .5)}`, K) + bol(px, py, 15, K)
     + lijn(`M${px} ${n(hp)}V${n(y0 - ra)}A${n(ra)} ${n(ra)} 0 0 ${re ? 0 : 1} ${n(px + s * ra)} ${n(y0)}${d}H187.5`, B) + bol(187.5, y, 15, B) + onder + `<g class="tikken">${tik}</g></g>`;
 }
