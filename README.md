@@ -10,7 +10,7 @@ Ontwerp: Stijn Anseel, STANS.
 - Voornaam, achternaam en onderwerp typen. De tekst past zich aan de ruimte aan.
 - Kiezen in welk gaatje van het patchboard de kabel vertrekt (25 posities).
 - Onderaan de ampersand of een van de 15 iconen zetten.
-- Bewaren als PNG: vierkant 3000 x 3000, story 1080 x 1920, liggend 1200 x 627. Of als SVG voor Illustrator.
+- Bewaren als PNG: vierkant 3000 x 3000, story 1080 x 1920, liggend 1200 x 627.
 
 Alles gebeurt in de browser. Foto's worden nergens naartoe gestuurd.
 

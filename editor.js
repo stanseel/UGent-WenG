@@ -272,7 +272,6 @@ async function zip(bestanden) {
 async function werk(knop, doe) { const alle = document.querySelectorAll('.bewaar button'); alle.forEach(b => b.disabled = true); melding('Even geduld…'); try { await doe(); } catch (e) { console.error(e); melding('Er liep iets mis bij het maken van het beeld. Probeer het opnieuw.'); } alle.forEach(b => b.disabled = false); }
 $('alles').addEventListener('click', e => werk(e.target, async () => { const l = []; for (const f in FORMATEN) l.push([stam(f) + '.png', await png(f)]); await bewaar(stam('') + '.zip', await zip(l)); }));
 $('een').addEventListener('click', e => werk(e.target, async () => bewaar(stam(staat.formaat) + '.png', await png(staat.formaat))));
-$('vector').addEventListener('click', e => werk(e.target, async () => { const d = new DOMParser().parseFromString(teken(staat.formaat).svg, 'image/svg+xml'); for (const q of ['.tikken', '.hulp']) d.querySelector(q)?.remove(); await bewaar(stam(staat.formaat) + '.svg', new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' })); }));
 
 $('voorbeelden').addEventListener('click', async e => { const v = VOORBEELDEN.find(t => t.id === e.target.dataset.v); if (!v) return; vul(v); await laadFoto(v.foto, { fx: v.fx, fy: v.fy, hoofd: v.hoofd }); ververs(); });
 
