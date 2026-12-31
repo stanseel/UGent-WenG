@@ -32,6 +32,7 @@ Online zetten kan op elke gewone webserver, of met GitHub Pages.
 
 ## Iets aanpassen
 
+- Na elke wijziging: verhoog het nummer achter `?v=` bij de scripts onderaan `index.html`. Anders kunnen bezoekers nog even een oude versie zien.
 - Formaten en exportgrootte: `FORMATEN` en `MAAT` in `editor.js`.
 - Plaats van de teksten: de functie `teken`.
 - De zwart-witstijl: bovenaan `ontwikkel` in `zilver.js` staan de sterkte van de S-curve (`S`) en van het detail (`D`).
