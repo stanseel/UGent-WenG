@@ -22,9 +22,10 @@ button:disabled{opacity:.5;cursor:wait}
 <body>
 
 <style>
-.kop{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:16px 28px}
+.kop{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:16px 28px}
 .kop h1{margin:0;line-height:0}.kop h1 svg{height:27px;width:auto;display:block}
-.kop p{margin:0;font-size:18px}
+.kop p{margin:0;font-size:18px;position:relative;top:1.6px}
+@supports (text-box:trim-both cap alphabetic){.kop p{text-box:trim-both cap alphabetic;top:0}}
 .vb{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:16px}
 .vb button{border-color:#fff;background:none;color:#fff;padding:5px 14px}.vb button:hover{background:#fff;color:var(--b)}
 </style>
@@ -35,7 +36,7 @@ button:disabled{opacity:.5;cursor:wait}
 </header>
 
 <style>
-.werk{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+.werk{background:linear-gradient(to left,#fff 400px,#E9F0FA 400px);display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}
 .podium{background:#E9F0FA;padding:28px;display:flex;flex-direction:column;align-items:center;gap:22px;position:sticky;top:0;min-height:calc(100vh - 76px);justify-content:center}
 #groot{--v:1;width:min(100%,calc((100vh - 300px)*var(--v)));min-width:min(100%,260px);touch-action:pan-y}
 #groot svg{display:block;width:100%;height:auto}#groot svg svg{width:initial;height:initial}
@@ -85,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
 #alles{background:var(--b);color:#fff;flex:1 1 100%;font-size:19px;min-height:54px}#alles:hover{background:#164C99}
 .bewaar button+button{flex:1 1 130px}
 #melding{flex:1 1 100%;margin:0;min-height:24px;font-size:16px}
-@media(max-width:900px){.werk{grid-template-columns:minmax(0,1fr)}.podium{position:static;min-height:0;padding:16px}#groot{width:min(100%,calc(62vh*var(--v)))}.paneel{padding:24px 16px 40px}.kop{padding:14px 16px}.vb{margin:0}#formaten{gap:6px}#formaten label{padding:6px 10px 6px 6px;column-gap:8px}.mini svg{height:44px}#formaten small{display:none}#formaten b{align-self:center;grid-row:1/3;grid-column:2}}
+@media(max-width:900px){.werk{background:none;grid-template-columns:minmax(0,1fr)}.podium{position:static;min-height:0;padding:16px}#groot{width:min(100%,calc(62vh*var(--v)))}.paneel{padding:24px 16px 40px}.kop{padding:14px 16px}.vb{margin:0}#formaten{gap:6px}#formaten label{padding:6px 10px 6px 6px;column-gap:8px}.mini svg{height:44px}#formaten small{display:none}#formaten b{align-self:center;grid-row:1/3;grid-column:2}}
 </style>
 <form class="paneel" onsubmit="return false">
 <section>
@@ -128,6 +129,18 @@ input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
 </section>
 </form>
 </div>
+
+<style>
+.voet{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;gap:0 22px;padding:8px 28px;font-size:16px}
+.voet p{margin:0;line-height:44px}
+.voet a{color:inherit;text-underline-offset:3px;display:inline-block}.voet a:hover{color:var(--o)}
+.voet a:focus-visible{outline-color:#fff}
+@media(max-width:900px){.voet{padding:8px 16px}}
+</style>
+<footer class="voet">
+<p>Ontwerp en beeldmaker: <a href="https://stans.be" target="_blank" rel="noopener">STANS</a></p>
+<p><a href="mailto:stijn@stans.be">stijn@stans.be</a></p>
+</footer>
 
 <script src="data/letters.js?v=20261231"></script>
 <script src="data/iconen.js?v=20261231"></script>
