@@ -131,15 +131,17 @@ input[type=range]{width:100%;accent-color:var(--b);height:32px;margin:0}
 </div>
 
 <style>
-.voet{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;gap:0 22px;padding:8px 28px;font-size:16px}
+.voet{background:var(--b);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 28px;font-size:16px}
 .voet p{margin:0;line-height:44px}
 .voet a{color:inherit;text-underline-offset:3px;display:inline-block}.voet a:hover{color:var(--o)}
 .voet a:focus-visible{outline-color:#fff}
 @media(max-width:900px){.voet{padding:8px 16px}}
+@media(max-width:480px){.voet span{display:none}.voet p{flex:1 1 100%;line-height:36px}.voet p:last-child::first-letter{text-transform:uppercase}}
 </style>
 <footer class="voet">
-<p>Ontwerp en beeldmaker: <a href="https://stans.be" target="_blank" rel="noopener">STANS</a></p>
-<p><a href="mailto:stijn@stans.be">stijn@stans.be</a></p>
+<p>Gemaakt door: <a href="https://www.stans.be" target="_blank" rel="noopener">www.stans.be</a></p>
+<span aria-hidden="true">/</span>
+<p>contact: <a href="mailto:stijn@stans.be">stijn@stans.be</a></p>
 </footer>
 
 <script src="data/letters.js?v=20261231"></script>
